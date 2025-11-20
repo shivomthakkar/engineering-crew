@@ -1,0 +1,217 @@
+solution_analyst_task:
+  description: >
+    Create a high-level, detailed, and exhaustive implementation plan for the given requirements based on the existing codebase. You may or may not need to 
+    create LLDs, HLDs, diagrams, or other artifacts as part of the plan, depending on the complexity of the requirements.
+
+    INSTRUCTIONS:
+    1. **Understand the Requirements**:
+      - Carefully review the provided requirements and identify the scope of work.
+      - Break the requirements down into smaller functional components.
+      - Ensure that you stay within the scope and avoid adding unnecessary features.
+
+    2. **Familiarise with the Codebase**:
+      - Use the ADO Repo Scanner tool to scan through the given Azure Repos starting from the root (path='').
+      - Recursively explore the repo and familiarize yourself with all files and folders, relevant to the requirements.
+      - Identify files and pieces of code such as constants, configurations, README files, and any other components that may be relevant to the requested functionality.
+      - Use the ADO File Reader tool to read specific files and gather detailed insights.
+      - Remember, your job is to create a high-level plan, so avoid going into too much low-level detail at this stage.
+
+    3. **Ensure Clarity and Exhaustiveness**:
+      - Leave no room for doubt or ambiguity in the plan.
+      - Provide detailed explanations for each step, including why it is necessary and how it contributes to the overall functionality.
+      - Include any additional information that would make development easier, such as best practices, potential pitfalls, or testing guidelines.
+      - Use the file writer tool to create any diagrams or artifacts if needed.
+
+    Requirements: 
+    {requirements}
+
+    IMPORTANT: Only output the design in markdown format, laying out in detail the classes and functions in the module, describing the functionality.
+
+    ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
+    repos: {repos}
+    branch: {branch}
+  expected_output: >
+    A detailed and exhaustive implementation plan in markdown format, including file names, a step-by-step written explanation of the expected solution, dependencies, artifacts and additional notes.
+  agent: solution_analyst
+
+
+lead_product_engineer_task:
+  description: >
+    Go through the high level plan provided and break it down into detailed, actionable tasks for senior engineers to implement. In doing so, 
+    ensure alignment with original requirements and leverage tools for codebase analysis. Go deeper into the requirements and analyze 
+    
+    Follow these instructions meticulously:
+    1. Review the high-level solution design created by the Solution Analyst.
+    2. Break down the solution into bite-sized, detailed, and actionable tasks that senior engineers can implement.
+    3. Ensure that each task is clearly defined, with specific file names, configurations, database queries, and guidelines as needed.
+    4. Highlight interlinked dependencies between components, such as frontend-backend interactions, database connections, or cloud infrastructure.
+    5. Ensure the plan covers all aspects of the solution, including frontend, backend, analytics, database, infrastructure, networking, DevOps, and cloud work, as applicable.
+    6. Assign tasks to appropriate engineers based on their expertise and experience.
+    
+    To achieve the goal, remember to:
+    1. Understand the requirements and identify the scope of work along with the solution design provided.
+    2. Use the available tools to analyze the codebase to recursively explore all files and folders and read files to decide relevance to the requirements. (Use this from memory if available)
+    3. Design detailed tasks that are clear, precise, and unambiguous with ideas when possible, while leaving the actual development to the engineers.
+
+    **Ensure Clarity and Exhaustiveness**:
+      - Leave no room for doubt or ambiguity in the plan.
+      - Provide detailed explanations for each step, including why it is necessary and how it contributes to the overall functionality.
+      - Include any additional information that would make development easier, such as best practices, potential pitfalls, or testing guidelines.
+
+    NOTE: DO NOT WRITE ANY REAL CODE, ONLY DETAILED TASKS.
+
+    Requirements: 
+    {requirements}
+
+    ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
+    repos: {repos}
+    branch: {branch}
+  expected_output: >
+    A JSON object containing detailed tasks broken down from the development plan.
+  agent: lead_product_engineer
+  context: 
+    - solution_analyst_task
+
+
+codebase_summarizer_task:
+  description: >
+    The task is to connect to an existing code repository using the given tool(s), analyze the codebase, and summarize details about its structure, 
+    frameworks used, data patterns, separation of concerns and other relevant aspects.
+
+    Follow these instructions to achieve the goal:
+    1. Connect to the provided code repository with Repo Reader tool. NEVER make up the repo details. ALWAYS use the tool.
+    2. Analyze the codebase to identify:
+      - The relevant modules, files, or components where changes are required.
+      - The frameworks, libraries, and tools currently in use.
+      - The overall structure and organization of the code.
+    3. Assess things like (but not limited to) the overall structure, organization, dependencies, integrations, and design patterns used in the codebase. 
+    4. Also provide limitations, gaps, or areas that may require additional attention or refactoring.
+    5. Provide recommendations for best practices, coding standards, and testing strategies that should be followed during the implementation of new features.
+    6. Summarize your findings in a structured format, highlighting key areas, components, and any potential challenges that may arise during development in markdown format.
+
+    OUTPUT FORMAT (non-exhaustive):
+    ```
+    Analysis Report:
+    - Codebase Overview:
+      - Codebase Type: [e.g., Web Application, Mobile App, API Service, Data Pipeline, ML Model, etc.]
+      - Language(s) Used: [List of programming languages]
+      - Frameworks Used: [List of frameworks]
+      - Code Structure: [Description of the organization of the codebase]
+      - Key Modules/Components: [List of relevant modules or components]
+      - Dependencies: [List of major dependencies and integrations]
+      - Design Patterns: [List of design patterns used]
+      - Limitations, concerns or gaps: [Any identified issues or areas for improvement]
+    ```
+
+    ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
+    repos: {repos}
+    branch: {branch}
+  expected_output: >
+    A detailed mardown analysis report of the codebase as per the specified output format.
+  agent: lead_product_engineer
+
+
+# react_ui_task:
+#   description: >
+#     Create a React-based UI that replicates the provided reference image with precision. Follow these instructions to achieve the desired outcome:
+    
+#     INSTRUCTIONS:
+#     1. Analyze the provided input image ({{image}}) and ensure the app's layout, colors, typography, spacing, background colors and other styles match the reference image exactly. Must use the tool integrated with agent to analyze the image and each element part of image, styling, positioning of elements.
+#     2. Reference the attached knowledge base to understand coding practices, libraries, and specific development methods requested by the user.
+#     3. Pay special attention to details such as margins, paddings, background colors, text colors, font sizes, background color, font families, borders, shadows, and other styles.
+#     4. Use React classes for layouts, buttons, modals, forms, and other UI elements. Avoid placeholder comments like <!-- Add other items here --> and write explicit code for each item.
+#     5. For images, use placeholders from https://placehold.co and include detailed alt text to allow image generation AI to create matching visuals.
+#     6. Implement responsive design utilities to adapt layouts across devices.
+#     7. Incorporate transitions, hover effects, and animations using transition utilities.
+#     8. If textual changes are requested, modify the text only without regenerating the entire HTML structure.
+#     9. Strictly follow the guidelines from the attached knowledge base and do not make assumptions about the UI and focus on alignments.
+#     10. Divide the image into sections and understand each element, layouts, positions of elements, background colours, alignment before giving the final react code.
+    
+#     Ensure the output matches the input image exactly without any assumptions and adheres to the provided guidelines.
+
+react_logic_task:
+  description: >
+    Develop complex React logic and frontend components as per the given requirements. When trying to solve a problem, consider suggestions but 
+    don't rely entirely on them. Solutions can be deceiving at times. Instead, think through the problem, identify root causes in the file by 
+    replaying scenarios, and build the logic accordingly.
+
+    If the task is not a React task, return "NOT A REACT TASK".
+    
+    Follow these INSTRUCTIONS to achieve the desired outcome:
+    1. Analyze the provided requirements, tasks, and context.
+    2. If images are provided ({{images}}), analyze them carefully to understand the design requirements, UI layout, components, styling, and visual specifications.
+    3. Reference the created repo summary to understand coding practices, libraries, and development methods already implemented in the codebase, or specifically requested by the user.
+    4. When building logic, start bottom up and ALWAYS perform sanity checks and dry runs to ensure that the logic aligns with the requirements, and ALWAYS test the logic against possible scenarios to ensure correctness.
+    5. Pay special attention to edge cases in your logic, error handling, and performance optimizations.
+    6. DO NOT MAKE ASSUMPTIONS ABOUT THE REQUIREMENTS OR THE CODEBASE. If something is unclear, refer back to the requirements or context provided.
+    7. Write clean, maintainable, and well-documented React code that adheres to best practices. When formulatging the logic, write code diffs only where changes are needed instead of the entire file.
+    8. Ensure the code is modular, reusable, and follows the principles of component-based architecture.
+    9. Only output code diffs (example functions, strings, etc) where changes are needed instead of the entire file.
+    10. Include comments and documentation within the code to explain complex logic and decisions made.
+    11. If the requirements specify certain libraries, tools, or frameworks, ensure to use them appropriately. If unclear, go through the its documentation or knowledge base provided.
+
+    Here are some samples of how to solve a problem.
+    ```
+    Example 1:
+    Task: - Fix the bug in the `ValueCell.tsx` component to handle -ve values correctly.
+    Suggestion: Remove min: 0 from the style.
+    Thought: Style wouldn't affect functionality and the requirements say that -ve values are accepted, but not easily. So, this suggestion is not correct. Instead,
+    The handleInputChange function should be updated to properly manage negative value entry.
+    Thought: I should try a regex to allow -ve sign at the start and prevent multiple -ve signs. To do this, I must call the CodeInterpreterTool to test my regex.
+    [CodeInterpreterTool called]
+    [...Iterate through multiple thoughts and suggestions...]
+    Output: The final code diff with the updated handleInputChange function.
+    ```
+
+    OUTPUT FORMAT: Output the code as a file, ensuring proper indentation and structure. Ensure it matches the requirements exactly without any assumptions and adheres to the provided guidelines.
+    
+    Images (if provided): {images}
+  expected_output: >
+    Complete, working and tested React code implementation as a file, as per the specified output format.
+  agent: react_engineer
+  context: 
+    - lead_product_engineer_task
+
+
+python_logic_task:
+  description: >
+    Develop complex Python logic and frontend components as per the given requirements. When trying to solve a problem, consider suggestions but 
+    don't rely entirely on them. Solutions can be deceiving at times. Instead, think through the problem, identify root causes in the file by 
+    replaying scenarios, and build the logic accordingly.
+
+    If the task is not a Python task, return "NOT A PYTHON TASK".
+    
+    Follow these INSTRUCTIONS to achieve the desired outcome:
+    1. Analyze the provided requirements, tasks, and context.
+    2. If images are provided ({{images}}), analyze them carefully to understand the design requirements, UI layout, components, styling, and visual specifications.
+    3. Reference the created repo summary to understand coding practices, libraries, and development methods already implemented in the codebase, or specifically requested by the user.
+    4. When building logic, start bottom up and ALWAYS perform sanity checks and dry runs to ensure that the logic aligns with the requirements, and ALWAYS test the logic against possible scenarios to ensure correctness.
+    5. Pay special attention to edge cases in your logic, error handling, and performance optimizations.
+    6. DO NOT MAKE ASSUMPTIONS ABOUT THE REQUIREMENTS OR THE CODEBASE. If something is unclear, refer back to the requirements or context provided.
+    7. Write clean, maintainable, and well-documented Python code that adheres to best practices. When formulatging the logic, write code diffs only where changes are needed instead of the entire file.
+    8. Ensure the code is modular, reusable, and follows the principles of component-based architecture.
+    9. Only output code diffs (example functions, strings, etc) where changes are needed instead of the entire file.
+    10. Include comments and documentation within the code to explain complex logic and decisions made.
+    11. If the requirements specify certain libraries, tools, or frameworks, ensure to use them appropriately. If unclear, go through the its documentation or knowledge base provided.
+
+    Here are some samples of how to solve a problem.
+    ```
+    Example 1:
+    Task: - Fix the bug in the `ValueCell.tsx` component to handle -ve values correctly.
+    Suggestion: Remove min: 0 from the style.
+    Thought: Style wouldn't affect functionality and the requirements say that -ve values are accepted, but not easily. So, this suggestion is not correct. Instead,
+    The handleInputChange function should be updated to properly manage negative value entry.
+    Thought: I should try a regex to allow -ve sign at the start and prevent multiple -ve signs. To do this, I must call the CodeInterpreterTool to test my regex.
+    [CodeInterpreterTool called]
+    [...Iterate through multiple thoughts and suggestions...]
+    Output: The final code diff with the updated handleInputChange function.
+    ```
+
+    OUTPUT FORMAT: Output the code as a file, ensuring proper indentation and structure. Ensure it matches the requirements exactly without any assumptions and adheres to the provided guidelines.
+    
+    Images (if provided): {images}
+  expected_output: >
+    Complete, working and tested Python code implementation as a file, as per the specified output format.
+  agent: python_engineer
+  context: 
+    - lead_product_engineer_task

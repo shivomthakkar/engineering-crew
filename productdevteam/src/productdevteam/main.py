@@ -1,0 +1,177 @@
+#!/usr/bin/env python
+import sys
+import warnings
+import base64
+from pathlib import Path
+from typing import Optional, List
+
+from datetime import datetime
+import json
+
+from productdevteam.crew import Productdevteam
+
+warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
+
+OUTPUT_FORMAT = """
+{
+      "ImplementationPlan": {
+        "Steps": [
+          {
+            "StepNumber": 1,
+            "Description": "[Detailed description of the step]",
+            "FileName": "[File name to edit/create]",
+            "FilePath": "[Path to the file relative to project root]",
+            "Dependencies": "[Interlinked dependencies, if any]",
+            "Notes": "[Additional notes or guidelines]"
+          },
+          {
+            "StepNumber": 2,
+            "Description": "[Detailed description of the step]",
+            "FileName": "[File name to edit/create]",
+            "FilePath": "[Path to the file relative to project root]",
+            "Dependencies": "[Interlinked dependencies, if any]",
+            "Notes": "[Additional notes or guidelines]"
+          }
+          // Repeat for all steps
+        ]
+      }
+    }
+
+    SAMPLE:
+    {
+      "ImplementationPlan": {
+        "Steps": [
+          {
+            "StepNumber": 1,
+            "Description": "Update the user authentication module to support multi-factor authentication.",
+            "FileName": "authentication.js",
+            "FilePath": "src/auth/authentication.js",
+            "Dependencies": "Database schema update for storing MFA settings",
+            "Notes": "Ensure backward compatibility with existing authentication methods."
+          },
+          {
+            "StepNumber": 2,
+            "Description": "Modify the frontend login page to include an MFA prompt.",
+            "FileName": "login.html",
+            "FilePath": "src/frontend/login.html",
+            "Dependencies": "Backend API for verifying MFA codes",
+            "Notes": "Test the UI on multiple browsers for compatibility."
+          }
+        ]
+      }
+    }
+"""
+
+REQUIREMENTS = """
+  The `ValueCell.tsx` component is a critical part of the forecasting mechanism as it allows users 
+  to input and visualize changes in forecasted values over time. It needs to be extended with the following features:
+  1. A +- button to increment or decrement the value by 1.
+"""
+
+def encode_image(image_path: str) -> str:
+    """
+    Encode an image file to base64 string.
+    
+    Args:
+        image_path: Path to the image file
+        
+    Returns:
+        Base64 encoded string of the image
+    """
+    with open(image_path, "rb") as image_file:
+        return base64.b64encode(image_file.read()).decode('utf-8')
+
+def prepare_images(image_paths: Optional[List[str]] = None) -> str:
+    """
+    Prepare images for crew input by encoding them to base64.
+    
+    Args:
+        image_paths: List of paths to image files
+        
+    Returns:
+        Formatted string with image data, or "No images provided" if no images
+    """
+    if not image_paths:
+        return "No images provided"
+    
+    images = []
+    for path in image_paths:
+        if Path(path).exists():
+            try:
+                encoded = encode_image(path)
+                images.append({
+                    "path": path,
+                    "filename": Path(path).name,
+                    "data": encoded
+                })
+                print(f"Successfully encoded image: {path}")
+            except Exception as e:
+                print(f"Warning: Failed to encode image {path}: {e}")
+        else:
+            print(f"Warning: Image not found: {path}")
+    
+    if not images:
+        return "No images provided"
+    
+    # Format images as a readable string for the task description
+    result = f"Images provided ({len(images)}):\n"
+    for img in images:
+        result += f"- {img['filename']} (path: {img['path']})\n"
+    
+    return result
+
+def run():
+    """
+    Run the crew.
+    """
+    
+    inputs = {}
+    with open('inputs.json', 'r') as f:
+        inputs = json.load(f)
+
+        inputs['images'] = prepare_images(inputs.get('images', None))
+    
+    try:
+        Productdevteam().crew().kickoff(inputs=inputs)
+    except Exception as e:
+        raise Exception(f"An error occurred while running the crew: {e}")
+
+
+def train():
+    """
+    Train the crew for a given number of iterations.
+    """
+    inputs = {
+        "topic": "AI LLMs",
+        'current_year': str(datetime.now().year)
+    }
+    try:
+        Productdevteam().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
+
+    except Exception as e:
+        raise Exception(f"An error occurred while training the crew: {e}")
+
+def replay():
+    """
+    Replay the crew execution from a specific task.
+    """
+    try:
+        Productdevteam().crew().replay(task_id=sys.argv[1])
+
+    except Exception as e:
+        raise Exception(f"An error occurred while replaying the crew: {e}")
+
+def test():
+    """
+    Test the crew execution and returns the results.
+    """
+    inputs = {
+        "topic": "AI LLMs",
+        "current_year": str(datetime.now().year)
+    }
+    
+    try:
+        Productdevteam().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
+
+    except Exception as e:
+        raise Exception(f"An error occurred while testing the crew: {e}")

@@ -1,0 +1,26 @@
+[project]
+name = "productdevteam"
+version = "0.1.0"
+description = "ProductDevTeam using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "boto3>=1.40.74",
+    "crewai[tools]>=0.175.0,<1.0.0",
+    "pydantic>=2.12.4",
+    "requests>=2.32.5",
+]
+
+[project.scripts]
+productdevteam = "productdevteam.main:run"
+run_crew = "productdevteam.main:run"
+train = "productdevteam.main:train"
+replay = "productdevteam.main:replay"
+test = "productdevteam.main:test"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"

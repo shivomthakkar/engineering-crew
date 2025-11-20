@@ -1,0 +1,15 @@
+.env
+__pycache__/
+.DS_Store
+
+.venv/
+
+run.txt
+litellm_provider_fix.sh
+
+code_containers/
+output/
+memory/
+knowledge/
+
+inputs.json
