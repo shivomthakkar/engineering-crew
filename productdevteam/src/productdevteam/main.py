@@ -8,7 +8,7 @@ from typing import Optional, List
 from datetime import datetime
 import json
 
-from productdevteam.crew import Productdevteam
+from productdevteam.crew import ProductDevTeam
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
@@ -60,12 +60,6 @@ OUTPUT_FORMAT = """
         ]
       }
     }
-"""
-
-REQUIREMENTS = """
-  The `ValueCell.tsx` component is a critical part of the forecasting mechanism as it allows users 
-  to input and visualize changes in forecasted values over time. It needs to be extended with the following features:
-  1. A +- button to increment or decrement the value by 1.
 """
 
 def encode_image(image_path: str) -> str:
@@ -122,56 +116,66 @@ def prepare_images(image_paths: Optional[List[str]] = None) -> str:
 
 def run():
     """
-    Run the crew.
+    Run the ProductDevFlow.
     """
     
     inputs = {}
-    with open('inputs.json', 'r') as f:
+    with open('inputs-git.json', 'r') as f:
         inputs = json.load(f)
-
+        
+        # Prepare images if provided
         inputs['images'] = prepare_images(inputs.get('images', None))
+        
+        # Set default flags if not provided
+        inputs.setdefault('include_frontend', True)
+        inputs.setdefault('include_backend', True)
+        inputs.setdefault('include_design', True)
+        inputs.setdefault('include_code_review', True)
     
     try:
-        Productdevteam().crew().kickoff(inputs=inputs)
+        # ProductDevTeam(output_directory=inputs.get('output_directory', './output')).build_graph_rag_kb_from_repo(owner="shivomthakkar", repo="crew_ui", branch="main")
+        # ProductDevTeam(output_directory=inputs.get('output_directory', './output')).solution_builder_crew().kickoff(inputs=inputs)
+        # ProductDevTeam(output_directory=inputs.get('output_directory', './output')).scrum_crew().kickoff(inputs=inputs)
+        ProductDevTeam(output_directory=inputs.get('output_directory', './output'), enable_graph_rag=True).python_crew().kickoff(inputs=inputs)
     except Exception as e:
-        raise Exception(f"An error occurred while running the crew: {e}")
+        raise Exception(f"An error occurred while running the flow: {e}")
 
 
-def train():
-    """
-    Train the crew for a given number of iterations.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        'current_year': str(datetime.now().year)
-    }
-    try:
-        Productdevteam().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
+# def train():
+#     """
+#     Train the crew for a given number of iterations.
+#     """
+#     inputs = {
+#         "topic": "AI LLMs",
+#         'current_year': str(datetime.now().year)
+#     }
+#     try:
+#         ProductDevTeam().solution_builder_crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
 
-    except Exception as e:
-        raise Exception(f"An error occurred while training the crew: {e}")
+#     except Exception as e:
+#         raise Exception(f"An error occurred while training the crew: {e}")
 
-def replay():
-    """
-    Replay the crew execution from a specific task.
-    """
-    try:
-        Productdevteam().crew().replay(task_id=sys.argv[1])
+# def replay():
+#     """
+#     Replay the crew execution from a specific task.
+#     """
+#     try:
+#         ProductDevTeam().solution_builder_crew().replay(task_id=sys.argv[1])
 
-    except Exception as e:
-        raise Exception(f"An error occurred while replaying the crew: {e}")
+#     except Exception as e:
+#         raise Exception(f"An error occurred while replaying the crew: {e}")
 
-def test():
-    """
-    Test the crew execution and returns the results.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        "current_year": str(datetime.now().year)
-    }
+# def test():
+#     """
+#     Test the crew execution and returns the results.
+#     """
+#     inputs = {
+#         "topic": "AI LLMs",
+#         "current_year": str(datetime.now().year)
+#     }
     
-    try:
-        Productdevteam().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
+#     try:
+#         ProductDevTeam().solution_builder_crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
 
-    except Exception as e:
-        raise Exception(f"An error occurred while testing the crew: {e}")
+#     except Exception as e:
+#         raise Exception(f"An error occurred while testing the crew: {e}")

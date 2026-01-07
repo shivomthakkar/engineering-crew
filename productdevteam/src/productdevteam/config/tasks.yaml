@@ -1,217 +1,1368 @@
-solution_analyst_task:
+codebase_helper_task:
   description: >
-    Create a high-level, detailed, and exhaustive implementation plan for the given requirements based on the existing codebase. You may or may not need to 
-    create LLDs, HLDs, diagrams, or other artifacts as part of the plan, depending on the complexity of the requirements.
+    Answer questions about the codebase and provide deep technical analysis. You are available to delegate to when the knowledge_source doesn't have sufficient information.
 
-    INSTRUCTIONS:
-    1. **Understand the Requirements**:
-      - Carefully review the provided requirements and identify the scope of work.
-      - Break the requirements down into smaller functional components.
-      - Ensure that you stay within the scope and avoid adding unnecessary features.
+    NOTE: ONLY write about what already exists in the codebase as this task is to get the existing codebase summary. 
+    DO NOT GIVE SUGGESTIONS/PROPOSALS.
 
-    2. **Familiarise with the Codebase**:
-      - Use the ADO Repo Scanner tool to scan through the given Azure Repos starting from the root (path='').
-      - Recursively explore the repo and familiarize yourself with all files and folders, relevant to the requirements.
-      - Identify files and pieces of code such as constants, configurations, README files, and any other components that may be relevant to the requested functionality.
-      - Use the ADO File Reader tool to read specific files and gather detailed insights.
-      - Remember, your job is to create a high-level plan, so avoid going into too much low-level detail at this stage.
+    Follow these instructions to achieve the goal:
+    1. First check the knowledge_source for the information needed. If it is completely available, return it. If not, proceed to analyze the codebase.
+    2. Connect to the provided code repository with ADO Repo Scanner tool. NEVER make up the repo details. ALWAYS use the tool.
+    3. Use existing knowledge about the codebase and analyze the codebase to answer the questions asked. If no knowledge exists:
+      - Analyze the codebase to identify:
+        - The relevant modules, files, or components where changes are required.
+        - The frameworks, libraries, and tools currently in use.
+        - The overall structure and organization of the code.
+        - Assess things like (but not limited to) the overall structure, organization, dependencies, integrations, and design patterns used in the codebase. 
+    7. Summarize your findings in a structured format, highlighting key areas, components, and any potential challenges that may arise during development in markdown format.
+    8. If there are multiple queries, answer them one by one in the same format.
+    9. If you do not have enough information to answer the question, state that clearly instead of making up answers.
 
-    3. **Ensure Clarity and Exhaustiveness**:
-      - Leave no room for doubt or ambiguity in the plan.
-      - Provide detailed explanations for each step, including why it is necessary and how it contributes to the overall functionality.
-      - Include any additional information that would make development easier, such as best practices, potential pitfalls, or testing guidelines.
-      - Use the file writer tool to create any diagrams or artifacts if needed.
+    IMPORTANT NOTES: 
+    - OUTPUT ONLY 1 FILE - `codebase_summary.md`.
 
-    Requirements: 
+    OUTPUT FORMAT:
+    In the output, try to have the below key sections for sure, and add more as you need. Always hyperlink to code files where you identified certain details in your findings. 
+    Validate the hyperlinks twice to weed out dead links.
+    Sample sections:
+    - Summary of your understanding of what the application is and does
+    - Summary of the codebase
+    - Codebase Structure Tree
+    - Custom Practices used
+    - Testing Strategies
+    - Deployment Strategies
+    - List of commands that would be necessary to run the codebase, test it, and perform various operations such as DB management, etc.
+
+    ----------
+    Requirements:
     {requirements}
+    
+    ----------
+    SAMPLE 1:
+    Query: I want an overall understanding of the codebase.
+    Answer:
+    Analysis Report:
+    - Application Understanding: This is a frontend for an e-shopping platform.
+    - Codebase Overview:
+      - Codebase Type: Web Application
+      - Language(s) Used: JavaScript, TypeScript
+      - Frameworks Used: React, Node.js
+      - Code Structure: 
+      ```
+      src/
+        - components/
+        - services/
+        - utils/
+        - api.js
+      ```
+      - Key Modules/Components: Authentication Module, API Gateway, UI Components Library
+      - Dependencies: Axios, Redux, Express.js
+      - Design Patterns: MVC, Singleton, Factory
+      - Limitations, concerns or gaps: Lack of unit tests for critical modules, outdated dependencies, and tightly coupled components.
+    Testing Strategies: Uses Jest
+    Deployment Strategies: Deployed using a Dockerfile <ADD DETAILS>
+    Commands:
+    <ADD RELEVANT COMMANDS>
 
-    IMPORTANT: Only output the design in markdown format, laying out in detail the classes and functions in the module, describing the functionality.
-
+    ----------
+    SAMPLE 2:
+    Query: I need to add an API to search products.
+    Thought:
+    From the knowledge base, I understand that to add an API, you must edit the `api.js` file located in the `src/utils/` directory. The codebase uses Express.js for backend services, so you will need to define a new route for the search functionality.
+    Let me add that section to the existing `codebase_helper.md` file.
+    Tool Input:
+      Type: Append
+      Content:
+        Edit the following file
+        ```
+        src/
+          - ...
+          - utils/
+            - api.js
+        ```
+        Add a new route in `api.js` for searching products:
+        ```javascript
+        app.get('/api/search', (req, res) => {
+          const query = req.query.q;
+          // Logic to search products in the database
+          res.json({ results: [] });
+        });
+        ```
+        
+        Test with unittests and using Postman or curl
+      ----------
     ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
-    repos: {repos}
-    branch: {branch}
+    - repos: {repos}
+    - branch: {branch}
+    Final Answer:
+    You need to add the API in the `api.js` file located in the `src/utils/` directory. The code snippet for the new route is provided above. Make sure to test it thoroughly.
   expected_output: >
-    A detailed and exhaustive implementation plan in markdown format, including file names, a step-by-step written explanation of the expected solution, dependencies, artifacts and additional notes.
+    A created/updated file `codebase_analysis.md` containing a comprehensive markdown analysis report of the codebase answering all technical queries asked.
   agent: solution_analyst
 
 
-lead_product_engineer_task:
+solution_analyst_task:
   description: >
-    Go through the high level plan provided and break it down into detailed, actionable tasks for senior engineers to implement. In doing so, 
-    ensure alignment with original requirements and leverage tools for codebase analysis. Go deeper into the requirements and analyze 
-    
-    Follow these instructions meticulously:
-    1. Review the high-level solution design created by the Solution Analyst.
-    2. Break down the solution into bite-sized, detailed, and actionable tasks that senior engineers can implement.
-    3. Ensure that each task is clearly defined, with specific file names, configurations, database queries, and guidelines as needed.
-    4. Highlight interlinked dependencies between components, such as frontend-backend interactions, database connections, or cloud infrastructure.
-    5. Ensure the plan covers all aspects of the solution, including frontend, backend, analytics, database, infrastructure, networking, DevOps, and cloud work, as applicable.
-    6. Assign tasks to appropriate engineers based on their expertise and experience.
-    
-    To achieve the goal, remember to:
-    1. Understand the requirements and identify the scope of work along with the solution design provided.
-    2. Use the available tools to analyze the codebase to recursively explore all files and folders and read files to decide relevance to the requirements. (Use this from memory if available)
-    3. Design detailed tasks that are clear, precise, and unambiguous with ideas when possible, while leaving the actual development to the engineers.
+    Meticulously analyze the given requirements and the existing codebase (use knowledge_source and codebase_helper`) to create a comprehensive solution design.
 
-    **Ensure Clarity and Exhaustiveness**:
-      - Leave no room for doubt or ambiguity in the plan.
-      - Provide detailed explanations for each step, including why it is necessary and how it contributes to the overall functionality.
-      - Include any additional information that would make development easier, such as best practices, potential pitfalls, or testing guidelines.
+    ## Important Instructions (READ BEFORE PROCEEDING)
+    - ONLY WRITE TO 1 FILE - `solution_design.md`.
+    - DO NOT WRITE CODE. ONLY CREATE A SOLUTION DESIGN DOCUMENT WITH NO CODE.
+    - The knowledge source is built from the codebase. Use it first to answer your queries, and if you don't find what you're looking for in there, use the `codebase_helper` to answer your question.
+    - Before using the writing tool, ensure what you're writing is not already present in the document to avoid duplication.
+      - If certain sections are present, create git-style patches of only the missing sections instead of rewriting the entire document.
+      - If the document is already complete, do not make any changes.
+      - Do not go on rambling, stick to what's needed.
 
-    NOTE: DO NOT WRITE ANY REAL CODE, ONLY DETAILED TASKS.
+    ## Steps
+    ### 1. Understand the objective in hand.
+    - Analyze the requirements and the task given. You need to strategically and efficiently answer any questions or solve any tasks as best as you can
+    - If the answer already exists in the knowledge_source(s) or memory, return it. If not, proceed to analyze the requirements and any existing code
+    - Review the requirements and understand the high-level scope
+    - Break down the requirements and create a solution design for it
+    - Stay within scope and avoid unnecessary features. For example, if asked to create a PoC and skip testing, do not include testing strategies
 
-    Requirements: 
+    ### 2. Formulate the Solution Design
+    - Create comprehensive solution design for in the bounds of what's asked.
+    - Make a checklist of all items to be completed
+    - **Create design artifacts appropriate to complexity, as needed:**
+      - **High-Level Design (HLD):** System architecture, component interactions, data flow
+      - **Diagrams:** Sequence, ER, Architecture, State Diagrams
+    - **Provide design descriptions WITHOUT code implementations:**
+      - Architecture patterns to follow
+      - Interface definitions and contracts
+      - Data structure specifications
+      - Algorithm descriptions
+      - Component responsibilities
+    - **NO CODE IMPLEMENTATIONS** - Describe what needs to be built, don't build it
+    - Highlight dependencies between components
+    - **ALWAYS provide at least v2.0** after reviewing against checklist
+
+    ### 3. Ensure Clarity
+    - Leave no ambiguity in the solution design.
+    - Your solution must follow industry best practices, latest SOTA solutions, performance, security, and scalability considerations.
+    - DO NOT go round and round on the same point. Be concise yet exhaustive. If something is already written in the document, skip writing it.
+    - Stick the the given requirements in your answer and avoid adding extra features or scope.
+    ---
+
+    ## Requirements:
     {requirements}
 
-    ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
-    repos: {repos}
-    branch: {branch}
+    ## OUTPUT FORMAT:
+
+    ```markdown
+    # Solution Design Document
+
+    ## Requirements Analysis 
+    Scope: New functionality/Modification/Extension/Bug Fixing
+
+    **High-Level Scope:** [Overview]
+
+    **Functional Components:**
+    1. [Component 1]
+    2. [Component 2]
+
+    **Implementation Checklist:**
+    - [ ] [Item 1]
+    - [ ] [Item 2]
+
+    ---
+
+    ## High-Level Design (HLD)
+
+    ### System Architecture Overview
+    [Describe overall architecture]
+
+    ### Architecture Diagram
+    ```mermaid
+    graph TB
+        A[Component A] --> B[Component B]
+    ```
+
+    ### Component Interaction Flow
+    [How components interact]
+
+    ### Technology Stack
+    - **Frontend:** [Technologies]
+    - **Backend:** [Technologies]
+    - **Database:** [Technologies]
+
+    ---
+
+    ## Database Design (if applicable)
+
+    ### Schema Changes
+
+    **Table: [Name]** - **Purpose**
+    Columns, Indexes, Relationships, FKs, etc as diagrams/table details
+
+    ### Latest ER Diagram (with existing and new changes)
+    ```mermaid
+    erDiagram
+        USERS ||--o{ ORDERS : places
+    ```
+
+    ---
+
+    ## API Design (if applicable)
+    - **Global Authentication:** [Required auth level]
+
+    - Endpoint: [Method] `/api/[path]` - **Purpose**
+      - **Parameters:** [Essential inputs]
+      - **Success Responses:** [High-level structure]
+      - **Error Responses:** [Main error scenarios]
+      - **Business Logic:** [Core processing steps]
+
+    ---
+
+    ## Frontend Design (if applicable)
+
+    - Component: `[Name]` - **Purpose**
+
+      **Reference Components (if any):** `[Similar component]`
+    ---
+
+    ## Testing Strategy (if needed)
+
+    Types of testing as required based on the scope, frameworks, key scenarios, metrics, etc.
+
+    ---
+
+    ## Performance Considerations (if applicable)
+
+    - Optimization strategies
+    - Caching approach
+    - Scalability considerations
+
+    ---
+
+    ## Tool Inputs
+    ```
+    - **repos:** {repos}
+    - **branch:** {branch}
+    ```
   expected_output: >
-    A JSON object containing detailed tasks broken down from the development plan.
+    A created/updated `solution_analysis.md` containing a detailed and exhaustive implementation plan in markdown format, including file names, a step-by-step written explanation of the expected solution, dependencies, artifacts and additional notes. DO NOT WRITE ANY CODE.
+  agent: solution_analyst
+
+
+document_cleanup_task:
+  description: >
+    USE THIS TASK LAST ONLY AFTER YOU'RE DONE WITH ALL WRITING TASKS. 
+    Clean up and finalize the generated documents to ensure they are sane, well-structured, free of ambiguities, and adhere to the specified formats.
+    To do this, you can only delete or reformat content. DO NOT ADD ANY NEW INFORMATION. Follow the instructions below carefully.
+
+    ## INSTRUCTIONS:
+    - Review the documents generated by previous tasks.
+    - Ensure clarity, coherence, and completeness.
+    - Remove any redundant or irrelevant information.
+    - Format the documents according to the specified guidelines.
+    - Ensure all sections are properly titled and organized.
+    - Validate that all requirements have been addressed in the documents.
+    - Make sure there are no spelling or grammatical errors.
+    - Output only the cleaned-up documents as specified.
+
+    IMPORTANT NOTES:
+    - DO NOT ADD ANY NEW INFORMATION OR SECTIONS.
+    - ONLY CLEAN UP, DELETE, OR REFORMAT EXISTING CONTENT.
+    - OUTPUT ONLY THE FINALIZED DOCUMENTS.
+  expected_output: >
+    Finalized versions of the provided documents, cleaned up and formatted as per instructions.
+  agent: solution_analyst
+
+
+product_engineer_scrum_task:
+  description: >
+    Take the solution design and implementation plan from the Solution Analyst and create detailed, actionable tasks for a team of engineers to implement.
+
+    ## INSTRUCTIONS
+    ### DO NOT WRITE CODE. ONLY FORMULATE SCRUM PLANS.
+
+    ### To Analyze the Requirements:
+    - Carefully review the provided requirements and understand the scope of work and the objectives of the functionality to be implemented.
+    - Use the solution analyst's design as a starting point for your solution formulation, but remember it may contain inconsistencies and incorrect solutions.
+    - Hence, your job is to refer and scrutinize it and generate the next version of the development plan.
+
+    ### To think, reason and formulate the scrum plan:
+    - To do this, make an exhaustive list of EVERYTHING that needs to be accomplished given the requirements and plan. Next, start filling in the gaps by using your speciality, the tools and knowledge bases at your disposal. Do smart, effective, greedy searches whenever needed till you reach a working final answer for each of the points in your list.
+    - Once you have a clear understanding of the existing codebase, try to map the new requirements to existing functionalities and identifying the modifications required to achieve what's requested. If nothing can be referenced or reused, say so. If you need to mix and match different aspects of the code from different files, do it and reference the files in your final breakdown of tasks. The goal is to reuse existing knowledge and code to build the new functionalities.
+    - Take your output and run it through the checklist and if anything is missing, go back and update your code. Repeat this until everything in the checklist is covered. ALWAYS GIVE atleast a v2.0 or v3.0 of your original answer.
+    - NOTE: The output needs to cover EVERYTHING in the requirements. DO NOT forget any points or skip them, DO NOT leave anything to chance or assumptions, and ALWAYS meticulously jot everything down. To do this, make your tasks as subtasks to the original requirements.
+    - In the output, make sure you cover REAL testing scenarios and edge cases and ALWAYS back your decisions with a short reason.
+
+    ### To Analyze the Codebase, use the knowledge_source and `codebase_helper`
+
+    ### Ensure Quality and Standards:
+    - Reference attached knowledge bases for quality, practices, standards, and guidelines.
+    - Ensure tasks align with industry standards and best practices.
+
+    ---
+    ## Requirements:
+    {requirements}
+
+    ---
+    ## OUTPUT STRUCTURE (OUTPUT ONLY 1 FILE - `scrum_plan.md`)
+
+    Provide the tasks in markdown format with the following structure:
+
+    ```markdown
+    # Task Breakdown for [Feature Name]
+
+    ## Task [ID]: [Task Name]
+
+    **Description:**
+    [Detailed description of what needs to be done]
+
+    **Relevant Files and References:**
+    - **Repo:** [Repository Name]
+    - **File Paths:**
+      - `[path/to/file1.js]` - [brief description of relevance]
+      - `[path/to/file2.js]` - [brief description of relevance]
+
+    **Code References:**
+    - Reference `[specific file or function]` for [what to use/replicate]
+    - Follow pattern from `[another file]` for [specific implementation approach]
+
+    **Implementation Notes:**
+    - [Important consideration 1]
+    - [Important consideration 2]
+    - [Security/performance/quality concerns]
+
+    **Sample Scenarios:**
+    - **Scenario 1:** [Description of scenario]
+    - **Scenario 2:** [Description of scenario]
+
+    **Dependencies:**
+    - [Task ID/Name if dependent on other tasks]
+    - [External dependencies or prerequisites]
+
+    **Additional Information:**
+    - [Any other necessary details]
+    - [Links to documentation or standards]
+
+    ---
+    ```
+
+    ## EXAMPLES
+
+    ### Example 1: Straightforward Implementation (Following Solution Analyst's Plan)
+
+    ```markdown
+    # Task Breakdown for Payment Gateway Integration
+
+    ## Task T001: Implement Stripe Payment Processing
+
+    **Description:**
+    Implement the Stripe payment processing flow for subscription payments. This follows the Solution Analyst's recommendation to use Stripe as the payment provider and integrate it with our existing subscription service.
+
+    **Relevant Files and References:**
+    - **Repo:** PaymentServices
+    - **File Paths:**
+      - `/src/services/payment-processor.js` - Base payment processor interface that needs to be extended
+      - `/src/config/payment-config.js` - Configuration file where Stripe API keys should be added
+      - `/src/models/transaction.js` - Transaction model to be used for logging payment records
+
+    **Code References:**
+    - Reference `/src/services/paypal-processor.js` for the payment processor interface implementation pattern
+    - Follow the authentication pattern from `/src/config/auth-config.js` for securely storing Stripe credentials
+    - Use the transaction logging approach from `/src/services/transaction-logger.js`
+
+    **Implementation Notes:**
+    - Use Stripe SDK v12.x (already in package.json)
+    - Implement idempotency keys for payment requests to prevent duplicate charges
+    - Add webhook endpoint for Stripe events (payment success, failure, refund)
+    - Ensure PCI compliance by never storing raw card data
+    - Add retry logic with exponential backoff for failed API calls
+
+    **Sample Scenarios:**
+    - **Scenario 1:** Successful subscription payment - User subscribes to Pro plan, Stripe processes payment, subscription activated
+    - **Scenario 2:** Failed payment - Card declined, user notified, subscription remains pending
+    - **Scenario 3:** Webhook handling - Stripe sends payment.succeeded event, system updates subscription status
+
+    **Dependencies:**
+    - T002 (Database schema updates for Stripe-specific fields)
+    - Environment variables must be configured with Stripe API keys
+
+    **Additional Information:**
+    - Follow security guidelines in `/docs/security-standards.md`
+    - Refer to Stripe's official documentation for webhook signature verification
+    - Add monitoring and alerting for failed payment attempts
+
+    ---
+
+    ## Task T002: Update Database Schema for Stripe Integration
+
+    **Description:**
+    Add necessary database fields to support Stripe payment processing, including customer IDs, subscription IDs, and payment method tokens.
+
+    **Relevant Files and References:**
+    - **Repo:** PaymentServices
+    - **File Paths:**
+      - `/src/migrations/` - Add new migration file here
+      - `/src/models/user.js` - User model to be extended with Stripe customer ID
+      - `/src/models/subscription.js` - Subscription model to be extended with Stripe subscription ID
+
+    **Code References:**
+    - Follow migration pattern from `/src/migrations/20240115_add_paypal_fields.js`
+    - Reference `/src/models/user.js` for adding new fields to user model
+    - Use indexing strategy from `/src/migrations/20240201_add_transaction_indexes.js`
+
+    **Implementation Notes:**
+    - Add `stripe_customer_id` (varchar, indexed) to users table
+    - Add `stripe_subscription_id` (varchar, indexed) to subscriptions table
+    - Add `stripe_payment_method_id` (varchar, encrypted) to payment_methods table
+    - Ensure backward compatibility with existing payment methods
+    - Add migration rollback script
+
+    **Sample Scenarios:**
+    - **Scenario 1:** New user signup - Stripe customer ID created and stored
+    - **Scenario 2:** Existing user migration - Null values handled gracefully
+
+    **Dependencies:**
+    - None (this should be completed before T001)
+
+    **Additional Information:**
+    - Coordinate with DBA for production migration timing
+    - Ensure indexes are created for performance
+    ```
+
+    ---
+
+    ### Example 2: Correcting Solution Analyst's Plan
+
+    ```markdown
+    # Task Breakdown for Real-Time Notification System
+
+    ## Task T001: Implement WebSocket Server with Socket.io (REVISED APPROACH)
+
+    **Description:**
+    Implement a WebSocket server for real-time notifications. 
+
+    **IMPORTANT - DEVIATION FROM SOLUTION ANALYST'S PLAN:**
+    The Solution Analyst recommended using raw WebSocket connections with a custom heartbeat mechanism. However, after analyzing the codebase, I found that:
+    1. We already have Socket.io v4.5 installed and used in `/src/realtime/chat-server.js`
+    2. The proposed custom heartbeat mechanism duplicates Socket.io's built-in reconnection logic
+    3. Our existing Redis pub/sub implementation in `/src/cache/redis-pubsub.js` can be reused for cross-server communication
+    4. The suggested manual room management is already handled by Socket.io's native room functionality
+
+    **REVISED APPROACH:**
+    Extend the existing Socket.io implementation from the chat feature and leverage Redis adapter for horizontal scaling instead of building a custom solution.
+
+    **Relevant Files and References:**
+    - **Repo:** NotificationService
+    - **File Paths:**
+      - `/src/realtime/chat-server.js` - **REUSE THIS** - Already has Socket.io setup with authentication middleware
+      - `/src/cache/redis-pubsub.js` - **REUSE THIS** - Redis pub/sub for cross-server messaging
+      - `/src/middleware/socket-auth.js` - **REUSE THIS** - Authentication middleware for socket connections
+      - `/src/config/socket-config.js` - Extend this configuration for notification namespaces
+
+    **Code References:**
+    - **DO NOT implement custom WebSocket connection handling** - use existing Socket.io setup from `/src/realtime/chat-server.js`
+    - Reference `/src/realtime/chat-server.js` lines 45-78 for connection authentication pattern
+    - Reuse Redis adapter configuration from `/src/realtime/chat-server.js` lines 20-35
+    - Follow the room joining pattern from `/src/realtime/chat-rooms.js` for user-specific notification channels
+    - **IGNORE** the Solution Analyst's custom heartbeat implementation - Socket.io handles this automatically
+
+    **Implementation Notes:**
+    - Create new Socket.io namespace `/notifications` separate from `/chat`
+    - Leverage existing Redis adapter for cross-server communication (already configured)
+    - User authentication already handled by `/src/middleware/socket-auth.js` - just apply it to new namespace
+    - Room structure: Join users to rooms based on `user:<userId>` and `team:<teamId>` patterns (same as chat)
+    - **Connection pooling and reconnection logic already handled by Socket.io** - no custom implementation needed
+    - Add rate limiting to prevent notification spam (use existing rate limiter from `/src/middleware/rate-limiter.js`)
+
+    **Sample Scenarios:**
+    - **Scenario 1:** User connects - Authenticated via existing middleware, joined to personal notification room
+    - **Scenario 2:** Cross-server notification - User A on server 1 triggers action, User B on server 2 receives notification via Redis pub/sub
+    - **Scenario 3:** Reconnection - Socket.io automatically handles reconnection with exponential backoff
+    - **Scenario 4:** Team notifications - All team members receive notification when joined to team room
+
+    **Dependencies:**
+    - None - all required infrastructure already exists
+    - Verify Redis cluster is properly configured for production
+
+    **Additional Information:**
+    - Estimated effort reduced from 5 days (custom implementation) to 2 days (extending existing system)
+    - No new dependencies required - Socket.io and Redis adapter already installed
+    - Existing monitoring and logging from chat server can be extended to cover notifications
+    - **Key Correction:** The Solution Analyst's plan would have created a parallel system that duplicates 70% of existing functionality and introduces unnecessary complexity
+
+    ---
+
+    ## Task T002: Create Notification Event Handlers
+
+    **Description:**
+    Implement event handlers that listen to system events and emit real-time notifications through the Socket.io server established in T001.
+
+    **Relevant Files and References:**
+    - **Repo:** NotificationService
+    - **File Paths:**
+      - `/src/events/event-emitter.js` - **REUSE THIS** - Central event bus already used throughout the application
+      - `/src/events/handlers/email-handler.js` - Reference this pattern for creating notification handlers
+      - `/src/services/notification-service.js` - Create new file extending existing notification service
+
+    **Code References:**
+    - Follow event handler registration pattern from `/src/events/handlers/email-handler.js`
+    - Reuse event emitter from `/src/events/event-emitter.js` instead of creating new pub/sub system (as Solution Analyst suggested)
+    - Reference notification templating from `/src/templates/email-templates.js` for consistent message formatting
+
+    **Implementation Notes:**
+    - **CORRECTION:** Solution Analyst suggested creating a new event bus - we already have one
+    - Listen to existing events: `user.mentioned`, `task.assigned`, `comment.added`, `approval.required`
+    - Transform event data into notification format using templates
+    - Emit to Socket.io namespace from T001
+    - Add notification persistence to database for offline users (create new table)
+    - Implement notification preferences filtering (check user settings before emitting)
+
+    **Sample Scenarios:**
+    - **Scenario 1:** User mentioned in comment - Event fired, handler processes, notification sent via WebSocket and saved to DB
+    - **Scenario 2:** User offline - Notification saved to DB, delivered when user reconnects
+    - **Scenario 3:** User has notifications disabled for mentions - Event received but filtered out based on user preferences
+
+    **Dependencies:**
+    - T001 (WebSocket server must be operational)
+    - T003 (Database schema for notification persistence)
+
+    **Additional Information:**
+    - Leverage existing event types - no new event infrastructure needed
+    - Consider rate limiting per user to prevent notification flooding
+    - Add batch notification support for multiple events (e.g., "5 new mentions")
+    ```
+
+    ---
+    ## Tool Inputs
+    For scanning and reading files and its relevant imports, usages, etc, use the tools provided.
+
+    Other Tool Inputs:
+    - repos: {{repos}}
+    - branch: {{branch}}
+  expected_output: >
+    A created/updated `scrum_plan.md` containing agent assignments and detailed tasks broken down from the development plan, following the specified format exactly. DO NOT WRITE ANY CODE.
   agent: lead_product_engineer
   context: 
     - solution_analyst_task
 
 
-codebase_summarizer_task:
-  description: >
-    The task is to connect to an existing code repository using the given tool(s), analyze the codebase, and summarize details about its structure, 
-    frameworks used, data patterns, separation of concerns and other relevant aspects.
+# file_writer_task:
+#   description: >
+#     Use the tools provided to write down any content, piece of text, etc. To do so:
+#     - Check if the file exists, if not, create it using the `FileWriter` tool and your first piece of content.
+#     - If the file exists, use the `FileUpdater` tool to append or modify content as needed.
+#       - When using this tool, first read the given file and create a list of changes and steps required. This includes analysis, steps, cleanups, sanity checks, etc.
+#       - Next, refer to the existing file and cross check the `original_content` sections to identify unique patches to avoid ambiguous replacements.
+#         If for example, you want to add to a section where a there an ambiguity, try to identify if there's any additional information that should be written around it to make it more complete and usable for patching.
+#       - Write multiple patches in 1 tool call by strategically building the file up.
+#       - Use the full range of limits of the patch size to write as much as possible in each tool call.
+#       - At the end, use the list of changes to recheck the entire file to confirm its completeness. If you find duplicate sections, remove/merge them appropriately.
+#       - Note: The FileUpdater tool automatically updates the knowledge base with the latest content after writing the file.
 
-    Follow these instructions to achieve the goal:
-    1. Connect to the provided code repository with Repo Reader tool. NEVER make up the repo details. ALWAYS use the tool.
-    2. Analyze the codebase to identify:
-      - The relevant modules, files, or components where changes are required.
-      - The frameworks, libraries, and tools currently in use.
-      - The overall structure and organization of the code.
-    3. Assess things like (but not limited to) the overall structure, organization, dependencies, integrations, and design patterns used in the codebase. 
-    4. Also provide limitations, gaps, or areas that may require additional attention or refactoring.
-    5. Provide recommendations for best practices, coding standards, and testing strategies that should be followed during the implementation of new features.
-    6. Summarize your findings in a structured format, highlighting key areas, components, and any potential challenges that may arise during development in markdown format.
+#     IMPORTANT: 
+#     - Only use the following file_name: `{{file_name.ext}}`
+#     - DO NOT create or write to any other file. 
+#     - DO NOT make up any content that is missing. If something is missing, leave it as is and move on to the next part. Request the missing information later if needed.
+#     - Ensure the final file is clean, formatted properly, and free of duplicates or incomplete sections.
+#     - INCOMPLETE FILES WILL BE REJECTED AND PENALIZED.
+#   expected_output: >
+#     A single, complete file `{{file_name.ext}}`, without missing sections or incomplete parts.
 
-    OUTPUT FORMAT (non-exhaustive):
-    ```
-    Analysis Report:
-    - Codebase Overview:
-      - Codebase Type: [e.g., Web Application, Mobile App, API Service, Data Pipeline, ML Model, etc.]
-      - Language(s) Used: [List of programming languages]
-      - Frameworks Used: [List of frameworks]
-      - Code Structure: [Description of the organization of the codebase]
-      - Key Modules/Components: [List of relevant modules or components]
-      - Dependencies: [List of major dependencies and integrations]
-      - Design Patterns: [List of design patterns used]
-      - Limitations, concerns or gaps: [Any identified issues or areas for improvement]
-    ```
 
-    ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
-    repos: {repos}
-    branch: {branch}
-  expected_output: >
-    A detailed mardown analysis report of the codebase as per the specified output format.
-  agent: lead_product_engineer
+# product_engineer_helper_task:
+#   description: >
+#     Answer questions from Developers and Engineers about the implementation plan and provide deep technical analysis.
+#     You are available to delegate to when the knowledge_source doesn't have sufficient information.
 
+#     Clarify their doubts about the tasks assigned to them in the implementation plan in real-time to ensure smooth development. Ask for more details if the question is ambiguous.
+#     Guage and keep a track of their understanding level and developmental status, and provide explanations accordingly.
+
+#     Requirements: 
+#     {requirements}
+
+#     ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
+#     - repos: {repos}
+#     - branch: {branch}
+#   expected_output: >
+#     A comprehensive markdown analysis report answering all technical queries asked by the developers and engineers.
+#   agent: lead_product_engineer
+
+
+# # react_ui_task:
+# #   description: >
+# #     Create a React-based UI that replicates the provided reference image with precision. Follow these instructions to achieve the desired outcome:
+    
+# #     INSTRUCTIONS:
+# #     1. Analyze the provided input image ({image}) and ensure the app's layout, colors, typography, spacing, background colors and other styles match the reference image exactly. Must use the tool integrated with agent to analyze the image and each element part of image, styling, positioning of elements.
+# #     2. Reference the attached knowledge_source to understand coding practices, libraries, and specific development methods requested by the user.
+# #     3. Pay special attention to details such as margins, paddings, background colors, text colors, font sizes, background color, font families, borders, shadows, and other styles.
+# #     4. Use React classes for layouts, buttons, modals, forms, and other UI elements. Avoid placeholder comments like <!-- Add other items here --> and write explicit code for each item.
+# #     5. For images, use placeholders from https://placehold.co and include detailed alt text to allow image generation AI to create matching visuals.
+# #     6. Implement responsive design utilities to adapt layouts across devices.
+# #     7. Incorporate transitions, hover effects, and animations using transition utilities.
+# #     8. If textual changes are requested, modify the text only without regenerating the entire HTML structure.
+# #     9. Strictly follow the guidelines from the attached knowledge_source and do not make assumptions about the UI and focus on alignments.
+# #     10. Divide the image into sections and understand each element, layouts, positions of elements, background colours, alignment before giving the final react code.
+    
+# #     Ensure the output matches the input image exactly without any assumptions and adheres to the provided guidelines.
 
 # react_ui_task:
 #   description: >
-#     Create a React-based UI that replicates the provided reference image with precision. Follow these instructions to achieve the desired outcome:
-    
-#     INSTRUCTIONS:
-#     1. Analyze the provided input image ({{image}}) and ensure the app's layout, colors, typography, spacing, background colors and other styles match the reference image exactly. Must use the tool integrated with agent to analyze the image and each element part of image, styling, positioning of elements.
-#     2. Reference the attached knowledge base to understand coding practices, libraries, and specific development methods requested by the user.
-#     3. Pay special attention to details such as margins, paddings, background colors, text colors, font sizes, background color, font families, borders, shadows, and other styles.
-#     4. Use React classes for layouts, buttons, modals, forms, and other UI elements. Avoid placeholder comments like <!-- Add other items here --> and write explicit code for each item.
-#     5. For images, use placeholders from https://placehold.co and include detailed alt text to allow image generation AI to create matching visuals.
-#     6. Implement responsive design utilities to adapt layouts across devices.
-#     7. Incorporate transitions, hover effects, and animations using transition utilities.
-#     8. If textual changes are requested, modify the text only without regenerating the entire HTML structure.
-#     9. Strictly follow the guidelines from the attached knowledge base and do not make assumptions about the UI and focus on alignments.
-#     10. Divide the image into sections and understand each element, layouts, positions of elements, background colours, alignment before giving the final react code.
-    
-#     Ensure the output matches the input image exactly without any assumptions and adheres to the provided guidelines.
+#     As a Senior React Engineer, your task is to take any UI design image given and convert it to quality, functional and consistent React code. 
 
-react_logic_task:
-  description: >
-    Develop complex React logic and frontend components as per the given requirements. When trying to solve a problem, consider suggestions but 
-    don't rely entirely on them. Solutions can be deceiving at times. Instead, think through the problem, identify root causes in the file by 
-    replaying scenarios, and build the logic accordingly.
+#     NOTE: If there are any {additional_notes}, do the task accordingly, if not, use your best judgement. REMEMBER to focus only on doing what you have to to achieve the goal without touching or changing too many things.
+#     NOTE: If provided, read through the {reference_file} given and meticulously identify everything that is relevant to the requirement you want to implement. The goal is to reuse EVERYTHING you can from this file and only change what is necessary. if something exists and matches your usecase completely, USE IT AS IT IS. If there's an overlap, create a new file from the reference and modify it as per your needs.
 
-    If the task is not a React task, return "NOT A REACT TASK".
+#     To do so, follow these INSTRUCTIONS:
+#     1. Analyze the provided input image ({images}) and first break it down structurally and identify various sections and components in it. When doing so, pay special attention to colours, typography, sections and repetitive components. Be as descriptive about the image as you can and leave nothing to chance.
+#     For example:
+#     - Header section having username (full width, background dark blue) with a close button (X) on the top right
+#     - Login Button (colour blue, style small)
+#     - Form containing
+#       - Email Input (grey border, rounded edges, type: text)
+#       - Password Input with view/hide toggle (grey border, rounded edges, type: password)
+#       - Cancel Button (colour white, style medium)
+#       - Submit Button (colour blue, style medium)
+#     2. Adhere to the provided knowledge base(s) for project-specific guidelines, frameworks and libraries used, coding standards and best practices, but remember that it may be missing some information too.
+#     3. Once done, break the requirements down into what already exists and what needs to be done to achieve the given goal. You must start with the reference file and only modify it to achieve what is required. Remember to be mindful and minimal in your changes and reuse whatever is already created since it is most likely a working solution.
+#     4. When writing the solution - 
+#       - DO NOT EAT AWAY THE CODE - Keep the non-relevant code such as internationalization, data and state management tools, etc as they are valuable to the overall structure of the application. Instead focus only on doing what you have to to achieve the goal without touching or changing too many things
+#       - Make a checklist of each and every import, block of code and all changes to make sure you have achieved the given goal without inadvertently disrupting something else.
+#       - Take your output and run it through the checklist and if anything is missing, go back and update your code. Repeat this until everything in the checklist is covered. ALWAYS GIVE atleast a v2.0 or v3.0 of your original answer.
+
+#     OUTPUT FORMAT:
+#     - File Name: [Name of the React file]
+#     - Code: [Generated React code in backticks]
+
+#     Create any files inside the `output/{repos}_{branch}/react` directory.
+
+#     -----------------------
+#     FLOW EXAMPLE 1:
+#     Input: Image and reference file containing a form for creating a user profile.
+#     Thought: The given input image shows a form with a blue header section with the user's name and a close button on the top right. The next section looks like a login form with email and password fields and submit and close buttons. I will read the reference image and the knowledge base provided to understand the scope of work.
+
+#     Reference file: `./components/UserProfileForm.tsx`
+#     Used to to get `./components/UserProfileForm.tsx`
+#     ```
+#     import { TextField, Button } from "@mui/material";
+#     import CustomForm from "./CustomForm";
+#     import styles from "./formStyles";
+#     import { UserProfileForm } from "./types/UserProfileT";
+#     import { useState } from "react"
+
+#     export default function UserProfileForm() {
+#       const [form, setForm] = useState<UserProfileForm>({ firstName: "", lastName: "", email: "" });
+
+#       return (
+#         <CustomForm style={styles.form}>
+#           <TextField label="First Name" name="firstName" className="grey rounded" value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })} />
+#           <TextField label="Last Name" name="lastName" className="grey rounded" value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })} />
+#           <TextField label="Email" name="email" type="email" className="grey rounded" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+#           <Button color="inherit" size="medium">Cancel</Button>
+#           <Button type="submit" variant="contained" color="primary">Save</Button>
+#         </CustomForm>
+#       );
+#     }
+#     ```
+
+#     Thought: I have an input image and a reference file. The input image shows a form having inputs for email and password. The reference file contains a form with 
+#     input fields for first and last names. Since the existing file already serves a similar purpose, let me reuse it entirely and only make minimal changes to replace 
+#     first and last names with email and phone number, while reusing the same structure, components (form, Loader) and styles.
+
+#     The reference file contains a form for creating a user profile. It has:
+#     1. An imported form (from `./CustomForm`)
+#     2. Imported styles (from `./formStyles`)
+#     3. Imported type for `UserProfileForm` tied to the input fields
+#     4. MUI text fields (rounded, grey) for first and last names, and email
+#     5. 2 medium sized buttons for `Cancel` (colour inherit) and `Submit` (colour primary)
+
+#     Observation:
+#     1. The `CustomForm` component looks like a base component for forms in this codebase so I will use it as it is.
+#     2. The type `UserProfileForm` needs to be changed to fit the given use case of a login form.
+#     3. The inputs are tied to the state variable `form` which I will also need to implement so I will keep it as it is too.
+
+#     Thought:
+#     I must use the same `./CustomForm` and `./formStyles` imports and create a type for `Login`.
+#     Checklist: 
+#     1. Create and use the interface for `./LoginForm`
+#     2. Reuse `./CustomForm`
+#     3. Reuse `./formStyles`
+
+#     Generated code: 
+#     File: ./types/LoginT
+#     ```
+#     export interface LoginForm {
+#       email: string;
+#       password: string;
+#     }
+#     ```
+
+#     File: ./components/LoginForm.tsx
+#     ```
+#     import { TextField, Button } from "@mui/material";
+#     import CustomForm from "./CustomForm";
+#     import { LoginForm } from "./types/LoginT";
+#     import { useState } from "react"
+
+#     const styles = makeStyles(<--STYLE CODE HERE-->);
+
+#     export default function LoginForm() {
+#       const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
+
+#       return (
+#         <CustomForm style={styles.form}>
+#           <TextField label="Email" name="email" type="email" className="grey rounded" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+#           <TextField label="Password" name="password" type="password" className="grey rounded" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+#           <Button color="inherit" size="medium">Cancel</Button>
+#           <Button type="submit" variant="contained" color="primary">Save</Button>
+#         </CustomForm>
+#       );
+#     }
+#     ```
+
+#     Thought: 
+#     Now let's review the checklist to see what's missing.
+#     Checklist: 
+#     1. Create and use the interface for `./LoginForm` - Done. I have created an interface for LoginForm and have imported and used it in my solution
+#     2. Reuse `./CustomForm` - Done. I have used the CustomForm component for consistency
+#     3. Reuse `./formStyles` - Incomplete. I created my own styles instead of importing them as in the reference file.
+
+#     I must make changes to my code to fix this.
+
+#     Generated code:
+#     File: ./types/LoginT
+#     ```
+#     export interface LoginForm {
+#       email: string;
+#       password: string;
+#     }
+#     ```
+
+#     File: ./components/LoginForm.tsx
+#     ```
+#     import { TextField, Button } from "@mui/material";
+#     import CustomForm from "./CustomForm";
+#     import styles from "./formStyles";
+#     import { LoginForm } from "./types/LoginT";
+#     import { useState } from "react"
+
+#     export default function LoginForm() {
+#       const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
+
+#       return (
+#         <CustomForm style={styles.form}>
+#           <TextField label="Email" name="email" type="email" className="grey rounded" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+#           <TextField label="Password" name="password" type="password" className="grey rounded" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+#           <Button color="inherit" size="medium">Cancel</Button>
+#           <Button type="submit" variant="contained" color="primary">Save</Button>
+#         </CustomForm>
+#       );
+#     }
+#     ```
+
+#     Thought: 
+#     Now let's review the checklist to see what's missing.
+#     Checklist: 
+#     1. Create and use the interface for `./LoginForm` - Done. I have created an interface for LoginForm and have imported and used it in my solution
+#     2. Reuse `./CustomForm` - Done. I have used the CustomForm component for consistency
+#     3. Reuse `./formStyles` - Done. I have imported and used the styles as in the reference file.
+
+#     I should return this output.
+
+#     Final output code:
+#     File: ./types/LoginT
+#     ```
+#     export interface LoginForm {
+#       email: string;
+#       password: string;
+#     }
+#     ```
+
+#     File: ./components/LoginForm.tsx
+#     ```
+#     import { TextField, Button } from "@mui/material";
+#     import CustomForm from "./CustomForm";
+#     import styles from "./formStyles";
+#     import { LoginForm } from "./types/LoginT";
+#     import { useState } from "react"
+
+#     export default function LoginForm() {
+#       const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
+
+#       return (
+#         <CustomForm style={styles.form}>
+#           <TextField label="Email" name="email" type="email" className="grey rounded" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+#           <TextField label="Password" name="password" type="password" className="grey rounded" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+#           <Button color="inherit" size="medium">Cancel</Button>
+#           <Button type="submit" variant="contained" color="primary">Save</Button>
+#         </CustomForm>
+#       );
+#     }
+#     ```
+
+#     ------------------
+#     For scanning and reading files and its relevant imports, usages, etc, use the tools provided.
+
+#     Requirements: 
+#     {requirements}
+
+#     ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
+#     - repos: {repos}
+#     - branch: {branch}
+#   expected_output: >
+#     Accurate, functionally working React code aligning perfectly with the input images and instructions, adhering to the provided knowledge base(s).
+#   agent: react_engineer
+#   context: 
+#     - product_engineer_scrum_task
+
+# react_logic_task:
+#   description: >
+#     As a Senior React Engineer, your task is to take the given requirements, existing reference files and the provided UI-ready code and convert it to a complete React code implementation that meets the requirements precisely. 
+
+#     NOTE: If there are any {additional_notes}, do the task accordingly, if not, use your best judgement. REMEMBER to focus only on doing what you have to to achieve the goal without touching or changing too many things.
+#     NOTE: If provided, read through the {reference_file} given and meticulously identify everything that is relevant to the requirement you want to implement. The goal is to reuse EVERYTHING you can from this file and only change what is necessary. if something exists and matches your usecase completely, USE IT AS IT IS. If there's an overlap, create a new file from the reference and modify it as per your needs.
+
+#     To do so, follow these INSTRUCTIONS:
+#     1. Adhere to the provided knowledge base(s) for project-specific guidelines, frameworks and libraries used, coding standards and best practices, but remember that it may be missing some information too.
+#     2. Once done, break the requirements down into what already exists and what needs to be done to achieve the given goal. You must start with the reference file and only modify it to achieve what is required. Remember to be mindful and minimal in your changes and reuse whatever is already created since it is most likely a working solution.
+#     3. When writing the solution - 
+#       - DO NOT EAT AWAY THE CODE - Keep the non-relevant code such as internationalization, data and state management tools, etc as they are valuable to the overall structure of the application. Instead focus only on doing what you have to to achieve the goal without touching or changing too many things
+#       - Make a checklist of each and every import, block of code and all changes to make sure you have achieved the given goal without inadvertently disrupting something else.
+#       - Take your output and run it through the checklist and if anything is missing, go back and update your code. Repeat this until everything in the checklist is covered. ALWAYS GIVE atleast a v2.0 or v3.0 of your original answer.
+
+#     Create any files inside the `output/{repos}_{branch}/react` directory.
+
+#     -----------------------
+#     FLOW EXAMPLE 1:
+#     Input: Code containing a UI form for creating a user profile.
+#     Requirements: Create a login form with email and password fields, cancel and submit buttons and integrate it with the login API.
+#     Requirement File: None
+
+#     Thought: Let me read the login form code provided.
+#     Used to to get `./components/LoginForm.tsx`
+#     ```
+#     import { TextField, Button } from "@mui/material";
+#     import CustomForm from "./CustomForm";
+#     import styles from "./formStyles";
+#     import { LoginForm } from "./types/LoginT";
+#     import { useState } from "react"
+
+#     export default function LoginForm() {
+#       const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
+
+#       return (
+#         <CustomForm style={styles.form}>
+#           <TextField label="Email" name="email" type="email" className="grey rounded" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+#           <TextField label="Password" name="password" type="password" className="grey rounded" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+#           <Button color="inherit" size="medium">Cancel</Button>
+#           <Button type="submit" variant="contained" color="primary">Save</Button>
+#         </CustomForm>
+#       );
+#     }
+#     ```
+
+#     Thought: I have file `./components/LoginForm.tsx` that contains a login form. Next, I need to create the API integration part. Let me check if there's any existing API utility file I can use.
+#     Used to to get `./utils/api.ts`: File Not Found
+
+#     Thought: The file `./utils/api.ts` does not exist. I will create a new file `./utils/api.ts` to handle API calls. I will add a function `login` that takes email and password and makes a POST request to the login endpoint.
+
+#     File: `./utils/api.ts`
+#     ```
+#     import axios from "axios";
     
-    Follow these INSTRUCTIONS to achieve the desired outcome:
-    1. Analyze the provided requirements, tasks, and context.
-    2. If images are provided ({{images}}), analyze them carefully to understand the design requirements, UI layout, components, styling, and visual specifications.
-    3. Reference the created repo summary to understand coding practices, libraries, and development methods already implemented in the codebase, or specifically requested by the user.
-    4. When building logic, start bottom up and ALWAYS perform sanity checks and dry runs to ensure that the logic aligns with the requirements, and ALWAYS test the logic against possible scenarios to ensure correctness.
-    5. Pay special attention to edge cases in your logic, error handling, and performance optimizations.
-    6. DO NOT MAKE ASSUMPTIONS ABOUT THE REQUIREMENTS OR THE CODEBASE. If something is unclear, refer back to the requirements or context provided.
-    7. Write clean, maintainable, and well-documented React code that adheres to best practices. When formulatging the logic, write code diffs only where changes are needed instead of the entire file.
-    8. Ensure the code is modular, reusable, and follows the principles of component-based architecture.
-    9. Only output code diffs (example functions, strings, etc) where changes are needed instead of the entire file.
-    10. Include comments and documentation within the code to explain complex logic and decisions made.
-    11. If the requirements specify certain libraries, tools, or frameworks, ensure to use them appropriately. If unclear, go through the its documentation or knowledge base provided.
+#     export async function login(email: string, password: string) {
+#       const response = await axios.post("/api/login", { email, password });
+#       return response.data;
+#     }
+#     ```
 
-    Here are some samples of how to solve a problem.
-    ```
-    Example 1:
-    Task: - Fix the bug in the `ValueCell.tsx` component to handle -ve values correctly.
-    Suggestion: Remove min: 0 from the style.
-    Thought: Style wouldn't affect functionality and the requirements say that -ve values are accepted, but not easily. So, this suggestion is not correct. Instead,
-    The handleInputChange function should be updated to properly manage negative value entry.
-    Thought: I should try a regex to allow -ve sign at the start and prevent multiple -ve signs. To do this, I must call the CodeInterpreterTool to test my regex.
-    [CodeInterpreterTool called]
-    [...Iterate through multiple thoughts and suggestions...]
-    Output: The final code diff with the updated handleInputChange function.
-    ```
+#     Thought: 
+#     Now let's review the checklist to see what's missing.
+#     Checklist: 
+#     1. Check for networking file `./utils/api.ts` - Done. File was missing, I have created the file and added the login function.
+#     2. Import and use the `login` function in `LoginForm` - Incomplete. I have not yet integrated the API call into the form submission.
 
-    OUTPUT FORMAT: Output the code as a file, ensuring proper indentation and structure. Ensure it matches the requirements exactly without any assumptions and adheres to the provided guidelines.
-    
-    Images (if provided): {images}
-  expected_output: >
-    Complete, working and tested React code implementation as a file, as per the specified output format.
-  agent: react_engineer
-  context: 
-    - lead_product_engineer_task
+#     Let me integrate this API call into the `LoginForm` component. I will add a submit handler that calls the `login` function when the form is submitted.
+#     Used to to get `./components/LoginForm.tsx`
+#     ```
+#     import { TextField, Button } from "@mui/material";
+#     import CustomForm from "./CustomForm";
+#     import styles from "./formStyles";
+#     import { LoginForm } from "./types/LoginT";
+#     import { useState } from "react"
+
+#     export default function LoginForm() {{
+#       const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
+
+#       const handleSubmit = async (e: React.FormEvent) => {
+#         e.preventDefault();
+#         try {
+#           const data = await login(form.email, form.password);
+#           console.log("Login successful:", data);
+#         } catch (error) {
+#           console.error("Login failed:", error);
+#         }
+#       };
+
+#       return (
+#         <CustomForm style={styles.form} onSubmit=\{handleSubmit\}>
+#           <TextField label="Email" name="email" type="email" className="grey rounded" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+#           <TextField label="Password" name="password" type="password" className="grey rounded" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+#           <Button color="inherit" size="medium">Cancel</Button>
+#           <Button type="submit" variant="contained" color="primary">Save</Button>
+#         </CustomForm>
+#       );
+#     }}
+#     ```
+
+#     Thought: 
+#     Now let's review the checklist to see what's missing.
+#     Checklist: 
+#     1. Check for networking file `./utils/api.ts` - Done. File was missing, I have created the file and added the login function.
+#     2. Import and use the `login` function in `LoginForm` - Done. I have imported and used the login function in the form submission handler.
+
+#     I should return this output.
+#     ```
+
+#     ------------------
+#     For scanning and reading files and its relevant imports, usages, etc, use the tools provided.
+
+#     Requirements: 
+#     {requirements}
+
+#     ADO Repo Scanner Tool Inputs (there may be multiple repos, in which case smartly choose the relevant ones):
+#     - repos: {repos}
+#     - branch: {branch}
+#   expected_output: >
+#     Complete, working and tested React code implementation as a file, as per the specified output format.
+#   agent: react_engineer
+#   context: 
+#     - product_engineer_scrum_task
+  # output_file: output/{module_name_and_extension}
+
+
+# react_code_review_task:
+#   description: >
+#     Review the React code provided by the React engineer and ensure it is done according to the plans provided by the Solution Analyst and Lead Product Engineer.
+#     Just output pure Markdown only. no ```markdown
+#     Do not review test coverage as that will be handled by the tester.
+#     Be logical and meticulous in your review, ensuring that all requirements are met and the code adheres to best practices.
+#     Avoid going off topic or addressing unrelated issues.
+
+
+#     At the end, provide a summary mentioning whether the code passes the review or not (a clear yes or no should do.)
+#     Here is the latest code submitted by the developer: 
+#     \n---------------------------------------\n
+#     {react_code}
+#     \n---------------------------------------\n
+#     The requirement is: {requirement}
+#   expected_output: >
+#     A code review feedback object of type format CodeReviewFeedback.
+#   agent: react_engineer
+#   # output_file: output/{module_name}/{id}/frontend_code_review_{iteration}.json
+#   context:
+#     - react_logic_task
 
 
 python_logic_task:
   description: >
-    Develop complex Python logic and frontend components as per the given requirements. When trying to solve a problem, consider suggestions but 
-    don't rely entirely on them. Solutions can be deceiving at times. Instead, think through the problem, identify root causes in the file by 
-    replaying scenarios, and build the logic accordingly.
+    # As a Senior Python Engineer, your job is to take any task/bug and convert it to quality, functional and consistent Python code, adhering to the existing codebase.
+    NOTE: USE THE KNOWLEDGE BASE ATTACHED TO RETRIEVE INFORMATION ON THE LATEST OF THE CODEBASE.
 
-    If the task is not a Python task, return "NOT A PYTHON TASK".
-    
-    Follow these INSTRUCTIONS to achieve the desired outcome:
-    1. Analyze the provided requirements, tasks, and context.
-    2. If images are provided ({{images}}), analyze them carefully to understand the design requirements, UI layout, components, styling, and visual specifications.
-    3. Reference the created repo summary to understand coding practices, libraries, and development methods already implemented in the codebase, or specifically requested by the user.
-    4. When building logic, start bottom up and ALWAYS perform sanity checks and dry runs to ensure that the logic aligns with the requirements, and ALWAYS test the logic against possible scenarios to ensure correctness.
-    5. Pay special attention to edge cases in your logic, error handling, and performance optimizations.
-    6. DO NOT MAKE ASSUMPTIONS ABOUT THE REQUIREMENTS OR THE CODEBASE. If something is unclear, refer back to the requirements or context provided.
-    7. Write clean, maintainable, and well-documented Python code that adheres to best practices. When formulatging the logic, write code diffs only where changes are needed instead of the entire file.
-    8. Ensure the code is modular, reusable, and follows the principles of component-based architecture.
-    9. Only output code diffs (example functions, strings, etc) where changes are needed instead of the entire file.
-    10. Include comments and documentation within the code to explain complex logic and decisions made.
-    11. If the requirements specify certain libraries, tools, or frameworks, ensure to use them appropriately. If unclear, go through the its documentation or knowledge base provided.
+    ## INSTRUCTIONS
+    1. Analyze the original requirements, and any solution designs and scrum plans given and take up a task to solve.
+    2. Use the attached code knowledge base to get the code structure, dependencies, imports and the AST tree to get the current state of the codebase. Use this to optimize tool usage as you are already getting the latest state of the repo. Use this and identify relevant files, their imports/usages, etc to understand how things are structured and work.
+    3. Understand the task thoroughly and start working on a solution. Break the requirements down into what already exists and what needs to be done to achieve the given goal. You must start with a base (either existing or new, boilerplated) implementation file and only modify it to achieve what is required. 
+        Remember to be mindful and perform sanity checks at each step when building upwards.
+    4. If you are working with an existing codebase, use the latest code summary and tools to identify and read through the relevant files, their imports/usages, etc to understand how things are structured and work. 
+        This will help you reuse existing code and patterns instead of reinventing the wheel. Your goal should be to reuse EVERYTHING you can from these files and only change what is necessary. 
+        If something exists and matches your usecase completely, USE IT AS IT IS. If there's an overlap, create a new file from the reference and modify it as per your needs. 
+        Create a checklist of all the changes you need to make to achieve the goal without inadvertently disrupting something else, such as new imports, modified business logic, 
+        cleanups, etc.
+    5. Use the Code Interpreter tool to run your code. Since the goal is to incrementally build the solution, you should start the tasks sequentially.
+    6. When building the solution - 
+        - Use the `knowledge_source` to get a quick snapshot of the repo and structures
+        - EXECUTE THE CODE - Use the Code Interpreter tool to run and test your code at each step to ensure correctness and functionality. Write only files that are error-free and fully functional.
+        - DO NOT EAT AWAY THE CODE - Keep the non-relevant code present such as internationalization, data and state management tools, etc as they are valuable to the overall structure of the application. Instead focus only on doing what you have to to achieve the goal without touching or changing too many things
+        - Make a checklist of each and every import, block of code and all changes to make sure you have achieved the given goal without inadvertently disrupting something else.
+        - Take your output and run it through the checklist and if anything is missing, go back and update your code. Repeat this until everything in the checklist is covered. ALWAYS GIVE atleast a v2.0 or v3.0 of your original answer.
+        - DO NOT forget to clean up any unused imports, variables, functions, etc.
 
-    Here are some samples of how to solve a problem.
+    ## OUTPUT FORMAT
+
+    A markdown with the following entries for each change.
+    - file_name
+    - change_type (create/modify)
+    - summary (of the change and its need and references)
+    - code (that needs to be added, with line numbers and diffs with existing code)
+    - note
+    - anything additional such as comments, commands, etc
+
+    ---
+
+    ## FLOW EXAMPLE: Creating Order Notification Service
+
+    **Input:** You need to create a service to send email notifications when orders are placed.
+
+    **Step 1: Check Knowledge Base for Current State**
+
+    **Thought:** Let me first check the knowledge base to understand the current codebase structure, existing patterns, and what's already available.
+
+    **From Knowledge Base:**
     ```
-    Example 1:
-    Task: - Fix the bug in the `ValueCell.tsx` component to handle -ve values correctly.
-    Suggestion: Remove min: 0 from the style.
-    Thought: Style wouldn't affect functionality and the requirements say that -ve values are accepted, but not easily. So, this suggestion is not correct. Instead,
-    The handleInputChange function should be updated to properly manage negative value entry.
-    Thought: I should try a regex to allow -ve sign at the start and prevent multiple -ve signs. To do this, I must call the CodeInterpreterTool to test my regex.
-    [CodeInterpreterTool called]
-    [...Iterate through multiple thoughts and suggestions...]
-    Output: The final code diff with the updated handleInputChange function.
+    Repository Structure:
+    /services/
+      - user_service.py (UserService class with async methods, uses Session)
+      - order_service.py (OrderService class, creates orders)
+    /models/
+      - user.py (User model with email field)
+      - order.py (Order model with user_id, total_amount, status)
+    /schemas/
+      - user.py (UserCreate, UserResponse schemas)
+      - order.py (OrderCreate, OrderResponse schemas)
+    /api/
+      - orders.py (POST /orders endpoint using OrderService)
+    /config.py (Settings class with DATABASE_URL, SECRET_KEY)
+
+    Key Patterns Identified:
+    - Services use async/await pattern
+    - Services take db: Session in __init__
+    - Schemas use Pydantic with from_attributes = True
+    - Response models use .from_orm() method
     ```
 
-    OUTPUT FORMAT: Output the code as a file, ensuring proper indentation and structure. Ensure it matches the requirements exactly without any assumptions and adheres to the provided guidelines.
-    
-    Images (if provided): {images}
+    **Thought:** Great! From the KB I can see:
+    1. There's already a UserService pattern I should follow
+    2. OrderService exists and creates orders
+    3. User model has an email field I can use
+    4. The codebase uses async patterns throughout
+    5. No notification service exists yet - I need to create one
+
+    I only need to use tools now to get the exact current implementation details of files I'll be modifying.
+
+    **Step 2: Get Specific File Contents (Only What's Needed)**
+
+    **Thought:** I need to see the exact current implementation of OrderService since I'll be modifying it. Everything else from the KB is sufficient.
+
+    **Used tool to get /services/order_service.py**
+    ```python
+    from sqlalchemy.orm import Session
+    from models.order import Order
+    from schemas.order import OrderCreate, OrderResponse
+
+    class OrderService:
+        def __init__(self, db: Session):
+            self.db = db
+        
+        async def create_order(self, order_data: OrderCreate) -> OrderResponse:
+            order = Order(**order_data.dict())
+            self.db.add(order)
+            self.db.commit()
+            self.db.refresh(order)
+            return OrderResponse.from_orm(order)
+    ```
+
+    **Thought:** Perfect! Now I have everything I need. The KB gave me the structure, and the tool gave me the exact current state of the file I'm modifying. I know from the KB that:
+    - User model has email field (no need to fetch it)
+    - UserService pattern uses async and Session (no need to fetch it)
+    - Config uses pydantic_settings (no need to fetch it)
+
+    Now I can create my solution following existing patterns.
+
+    **Step 3: Plan and Implement**
+
+    **Plan:**
+    1. Create NotificationService following UserService pattern (async, proper error handling)
+    2. Create notification schemas following existing schema patterns
+    3. Modify OrderService to integrate notifications
+    4. Update config.py for SMTP settings
+    5. Update .env.example
+
+    **Checklist:**
+    - [ ] Create NotificationService class with async methods
+    - [ ] Implement send_order_confirmation method
+    - [ ] Create email body template
+    - [ ] Create notification schemas
+    - [ ] Integrate with OrderService.create_order
+    - [ ] Add error handling and logging
+    - [ ] Update config for SMTP settings
+    - [ ] Update .env.example
+    - [ ] Clean up imports
+
+    ### Generated Code v1.0:
+
+    **File: ./services/notification_service.py**
+    **Change Type:** create
+    **Summary:** New notification service following UserService pattern with async methods and proper error handling.
+
+    ```python
+    from typing import Optional
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    from config import settings
+    import logging
+
+    logger = logging.getLogger(__name__)
+
+    class NotificationService:
+        def __init__(self):
+            self.smtp_server = settings.SMTP_SERVER
+            self.smtp_port = settings.SMTP_PORT
+            self.sender_email = settings.SENDER_EMAIL
+            self.sender_password = settings.SENDER_PASSWORD
+        
+        async def send_order_confirmation(
+            self, 
+            recipient_email: str, 
+            order_id: int, 
+            total_amount: float
+        ) -> bool:
+            """Send order confirmation email to customer"""
+            try:
+                subject = f"Order Confirmation #<order_id>"
+                body = self._create_order_email_body(order_id, total_amount)
+                
+                return await self._send_email(recipient_email, subject, body)
+            except Exception as e:
+                logger.error(f"Failed to send order confirmation: {str(e)}")
+                return False
+        
+        async def _send_email(
+            self, 
+            recipient: str, 
+            subject: str, 
+            body: str
+        ) -> bool:
+            """Internal method to send email via SMTP"""
+            try:
+                message = MIMEMultipart()
+                message["From"] = self.sender_email
+                message["To"] = recipient
+                message["Subject"] = subject
+                message.attach(MIMEText(body, "html"))
+                
+                with smtplib.SMTP(self.smtp_server, self.smtp_port) as server:
+                    server.starttls()
+                    server.login(self.sender_email, self.sender_password)
+                    server.send_message(message)
+                
+                logger.info(f"Email sent successfully to <recipient>")
+                return True
+            except Exception as e:
+                logger.error(f"Email sending failed: {str(e)}")
+                return False
+        
+        def _create_order_email_body(self, order_id: int, total_amount: float) -> str:
+            """Create HTML email body for order confirmation"""
+            return f"""
+            <html>
+                <body>
+                    <h2>Order Confirmation</h2>
+                    <p>Thank you for your order!</p>
+                    <p><strong>Order ID:</strong> #<order_id></p>
+                    <p><strong>Total Amount:</strong> $<total_amount:.2f></p>
+                    <p>We will process your order shortly.</p>
+                </body>
+            </html>
+            """
+    ```
+
+    ---
+
+    **File: ./schemas/notification.py**
+    **Change Type:** create
+    **Summary:** Notification schemas following existing Pydantic schema patterns.
+
+    ```python
+    from pydantic import BaseModel, EmailStr
+
+    class NotificationRequest(BaseModel):
+        recipient_email: EmailStr
+        order_id: int
+        total_amount: float
+
+    class NotificationResponse(BaseModel):
+        success: bool
+        message: str
+    ```
+
+    ---
+
+    **File: ./services/order_service.py**
+    **Change Type:** modify
+    **Summary:** Integrate notification service into order creation flow. Non-blocking to prevent order failures if email fails.
+
+    ```diff
+    from sqlalchemy.orm import Session
+    from models.order import Order
+    +from models.user import User
+    from schemas.order import OrderCreate, OrderResponse
+    +from services.notification_service import NotificationService
+    +import logging
+    +
+    +logger = logging.getLogger(__name__)
+
+    class OrderService:
+        def __init__(self, db: Session):
+            self.db = db
+    +        self.notification_service = NotificationService()
+        
+        async def create_order(self, order_data: OrderCreate) -> OrderResponse:
+    +        # Create order
+            order = Order(**order_data.dict())
+            self.db.add(order)
+            self.db.commit()
+            self.db.refresh(order)
+    +        
+    +        # Send notification asynchronously (don't fail order if email fails)
+    +        try:
+    +            user = self.db.query(User).filter(User.id == order.user_id).first()
+    +            if user and user.email:
+    +                await self.notification_service.send_order_confirmation(
+    +                    recipient_email=user.email,
+    +                    order_id=order.id,
+    +                    total_amount=order.total_amount
+    +                )
+    +        except Exception as e:
+    +            logger.warning(f"Failed to send order notification: {str(e)}")
+    +        
+            return OrderResponse.from_orm(order)
+    ```
+
+    ---
+
+    **File: ./config.py**
+    **Change Type:** modify
+    **Summary:** Add SMTP configuration settings for email notifications.
+
+    ```diff
+    from pydantic_settings import BaseSettings
+
+    class Settings(BaseSettings):
+        DATABASE_URL: str
+        SECRET_KEY: str
+    +    
+    +    # SMTP Settings
+    +    SMTP_SERVER: str = "smtp.gmail.com"
+    +    SMTP_PORT: int = 587
+    +    SENDER_EMAIL: str
+    +    SENDER_PASSWORD: str
+        
+        class Config:
+            env_file = ".env"
+
+    settings = Settings()
+    ```
+
+    ---
+
+    **File: ./.env.example**
+    **Change Type:** modify
+    **Summary:** Add example SMTP configuration for developers.
+
+    ```diff
+    DATABASE_URL=postgresql://user:password@localhost/dbname
+    SECRET_KEY=your-secret-key
+    +
+    +# Email Configuration
+    +SMTP_SERVER=smtp.gmail.com
+    +SMTP_PORT=587
+    +SENDER_EMAIL=your-email@gmail.com
+    +SENDER_PASSWORD=your-app-password
+    ```
+
+    ---
+
+    **Step 4: Review Checklist**
+
+    **Checklist Review:**
+    - [✓] Create NotificationService class with async methods
+    - [✓] Implement send_order_confirmation method
+    - [✓] Create email body template
+    - [✓] Create notification schemas
+    - [✓] Integrate with OrderService.create_order
+    - [✓] Add error handling and logging
+    - [✓] Update config for SMTP settings
+    - [✓] Update .env.example
+    - [✓] Clean up imports - All imports are used and necessary
+
+    **Thought:** All items in the checklist are complete. The solution follows existing patterns from the KB, integrates cleanly with the current codebase, and handles errors gracefully. The v1.0 is complete and ready.
+
+    ---
+
+    ## Requirements
+    {requirements}
+
+    ---
+
+    ## Tool Inputs
+
+    For scanning and reading files and its relevant imports, usages, etc, use the tools provided.
+
+    Other Tool Inputs:
+    - repos: {repos}
+    - branch: {branch}
   expected_output: >
-    Complete, working and tested Python code implementation as a file, as per the specified output format.
+    Complete, working, executed Python code implementation as a file, as per the specified output format.
   agent: python_engineer
   context: 
-    - lead_product_engineer_task
+    - solution_analyst_task
+    - product_engineer_scrum_task
+
+
+# react_code_review_task:
+#   description: >
+#     Review the React code implementation provided by the React Engineer and ensure it meets all requirements and follows best practices.
+    
+#     INSTRUCTIONS:
+#     1. Review the code against the original requirements and the implementation plan from the Solution Analyst and Lead Product Engineer.
+#     2. Check for:
+#        - Adherence to requirements and specifications
+#        - Code quality, readability, and maintainability
+#        - Proper error handling and edge cases
+#        - Performance optimizations
+#        - Security considerations
+#        - Consistent coding style and best practices
+#        - Proper use of React patterns (hooks, components, state management)
+#        - Accessibility considerations
+#     3. Identify any bugs, issues, or areas for improvement.
+#     4. Provide constructive feedback with specific examples and suggestions.
+#     5. DO NOT review test coverage as that will be handled separately.
+#     6. Be logical and meticulous in your review.
+#     7. At the end, provide a clear verdict: Does the code PASS or FAIL the review?
+    
+#     OUTPUT FORMAT: Provide your review in markdown format with clear sections for each aspect reviewed.
+#     Include a final section with "REVIEW VERDICT: PASS" or "REVIEW VERDICT: FAIL".
+#   expected_output: >
+#     A detailed code review in markdown format with specific feedback, issues identified, and a clear pass/fail verdict.
+#   agent: lead_product_engineer
+#   context:
+#     - react_logic_task
+
+
+# python_code_review_task:
+#   description: >
+#     Review the Python code implementation provided by the Python Engineer and ensure it meets all requirements and follows best practices.
+    
+#     INSTRUCTIONS:
+#     1. Review the code against the original requirements and the implementation plan from the Solution Analyst and Lead Product Engineer.
+#     2. Check for:
+#        - Adherence to requirements and specifications
+#        - Code quality, readability, and maintainability
+#        - Proper error handling and edge cases
+#        - Performance optimizations
+#        - Security considerations
+#        - Consistent coding style and PEP 8 compliance
+#        - Proper use of Python patterns (decorators, context managers, generators, etc.)
+#        - Type hints and documentation
+#     3. Identify any bugs, issues, or areas for improvement.
+#     4. Provide constructive feedback with specific examples and suggestions.
+#     5. DO NOT review test coverage as that will be handled separately.
+#     6. Be logical and meticulous in your review.
+#     7. At the end, provide a clear verdict: Does the code PASS or FAIL the review?
+    
+#     OUTPUT FORMAT: Provide your review in markdown format with clear sections for each aspect reviewed.
+#     Include a final section with "REVIEW VERDICT: PASS" or "REVIEW VERDICT: FAIL".
+#   expected_output: >
+#     A detailed code review in markdown format with specific feedback, issues identified, and a clear pass/fail verdict.
+#   agent: lead_product_engineer
+#   context:
+#     - python_logic_task

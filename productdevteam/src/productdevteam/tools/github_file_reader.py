@@ -46,7 +46,7 @@ class GitHubFileReader(BaseTool):
             # GitHub API returns file content as base64 encoded
             if "content" in data:
                 content = base64.b64decode(data["content"]).decode("utf-8")
-                return f"File content:\n{content}"
+                return content
             else:
                 return f"Error: File content not found in response: {data}"
 
